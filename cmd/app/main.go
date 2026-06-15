@@ -3,6 +3,8 @@ package main
 import (
 	"github.com/rivo/tview"
 	"github.com/gdamore/tcell/v2"
+	"dbos-cli/internal/dbos/data"
+	"fmt"
 
 )
 func main() {
@@ -22,13 +24,19 @@ func main() {
   table.SetCell(0, 2, tview.NewTableCell("Status").
     SetExpansion(3))
 
-  table.SetCell(1, 0, tview.NewTableCell("1"))
-  table.SetCell(1, 1, tview.NewTableCell("Pod-A"))
-  table.SetCell(1, 2, tview.NewTableCell("Running"))
+  workflows := data.GetWorkflows()
+  for i, v := range workflows {
 
-  table.SetCell(2, 0, tview.NewTableCell("2"))
-  table.SetCell(2, 1, tview.NewTableCell("Pod-B"))
-  table.SetCell(2, 2, tview.NewTableCell("Error"))
+    name := v.Name
+    table.SetCell(1, 0, tview.NewTableCell(fmt.Sprintf("%d", i)))
+    table.SetCell(1, 1, tview.NewTableCell(name))
+    table.SetCell(1, 2, tview.NewTableCell(string(v.Status)))
+
+  }
+
+  // table.SetCell(2, 0, tview.NewTableCell("2"))
+  // table.SetCell(2, 1, tview.NewTableCell("Pod-B"))
+  // table.SetCell(2, 2, tview.NewTableCell("Error"))
 
 
 
