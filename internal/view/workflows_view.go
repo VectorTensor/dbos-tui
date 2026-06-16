@@ -15,10 +15,7 @@ func InitializeTable()*tview.Table{
 
 
 func ShowWorkflows(table *tview.Table,workflows []dbos.WorkflowStatus){
-
-	table.SetTitle("bottom")
-	table.SetBorder(true)
-	table.SetSelectable(true, false)
+  table.Clear()
 
  	table.SetCell(0, 0, tview.NewTableCell("No.").
     SetExpansion(1))

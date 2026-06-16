@@ -47,6 +47,12 @@ func main() {
       if command == "wfs"{
         table.SetTitle("workflows")
       }
+      if command == "steps"{
+        controller.ShowSteps(table)
+
+
+      }
+
 		}
 
 		cmd.SetText("")
