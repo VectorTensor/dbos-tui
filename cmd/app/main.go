@@ -3,64 +3,20 @@ package main
 import (
 	"github.com/rivo/tview"
 	"github.com/gdamore/tcell/v2"
-	"dbos-cli/internal/dbos/data"
-	"fmt"
+	"dbos-cli/internal/view"
+	"dbos-cli/internal/controller"
 
 )
 func main() {
 	app := tview.NewApplication()
 
 
-	table := tview.NewTable()
+	table := view.InitializeTable()
+	controller.SetTable(table)
 
 	table.SetTitle("bottom")
 	table.SetBorder(true)
 	table.SetSelectable(true, false)
-
- 	table.SetCell(0, 0, tview.NewTableCell("ID").
-    SetExpansion(1))
-  table.SetCell(0, 1, tview.NewTableCell("Name").
-    SetExpansion(2))
-  table.SetCell(0, 2, tview.NewTableCell("Status").
-    SetExpansion(3))
-
-  workflows := data.GetWorkflows()
-  for i, v := range workflows {
-
-    name := v.Name
-    table.SetCell(1, 0, tview.NewTableCell(fmt.Sprintf("%d", i)))
-    table.SetCell(1, 1, tview.NewTableCell(name))
-    table.SetCell(1, 2, tview.NewTableCell(string(v.Status)))
-
-  }
-
-  // table.SetCell(2, 0, tview.NewTableCell("2"))
-  // table.SetCell(2, 1, tview.NewTableCell("Pod-B"))
-  // table.SetCell(2, 2, tview.NewTableCell("Error"))
-
-
-
-	table.Select(1,0)
-  table.SetInputCapture(func(event *tcell.EventKey) *tcell.EventKey {
-    row, col := table.GetSelection()
-
-    switch event.Rune() {
-    case 'j':
-        if row < table.GetRowCount()-1 {
-            table.Select(row+1, col)
-        }
-        return nil
-
-    case 'k':
-        if row > 1 {
-            table.Select(row-1, col)
-        }
-        return nil
-    }
-
-    return event
-  })
-
 
 	text := tview.NewTextView().
 		SetText("Press ':' to open command mode")
