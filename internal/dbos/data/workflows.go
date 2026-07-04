@@ -39,3 +39,21 @@ func ForkWorkflow(originalWorkflowID string, startStep int) (string, error) {
 	}
 	return handle.GetWorkflowID(), nil
 }
+
+func CancelWorkflow(workflowID string) error {
+	cntx, err := dbosClient.Get()
+	if err != nil {
+		return err
+	}
+	return dbos.CancelWorkflow(*cntx, workflowID)
+}
+
+func ResumeWorkflow(workflowID string) error {
+	cntx, err := dbosClient.Get()
+	if err != nil {
+		return err
+	}
+	_, err = dbos.ResumeWorkflow[any](*cntx, workflowID)
+	return err
+}
+

@@ -24,7 +24,7 @@ var (
 )
 
 const (
-	workflowHelpText = "[Enter] View Steps | [f] Fork | [:] Command Mode | [j/k/h/l or Arrows] Scroll & Navigate"
+	workflowHelpText = "[Enter] View Steps | [f] Fork | [c] Cancel | [r] Resume | [:] Command Mode | [j/k/h/l or Arrows] Scroll & Navigate"
 	stepHelpText     = "[d] View Step Detail | [f] Fork from Step | [Esc/Backspace/u] Back to Workflows | [:] Command Mode | [j/k/h/l or Arrows] Scroll & Navigate"
 	detailHelpText   = "[Esc/Backspace/u/d] Back to Steps | [j/k/Up/Down] Scroll Detail | [:] Command Mode"
 )
@@ -122,6 +122,28 @@ func main() {
 					showResultModal(fmt.Sprintf("Failed to fork workflow:\n%s", err.Error()), nil)
 				} else {
 					showResultModal(fmt.Sprintf("Workflow successfully forked!\n\nNew Workflow ID:\n%s", newID), func() {
+						loadWorkflows()
+					})
+				}
+			})
+		}, func(workflowID string) {
+			showConfirmModal(fmt.Sprintf("Are you sure you want to cancel workflow\n%s?", workflowID), func() {
+				err := controller.CancelWorkflow(workflowID)
+				if err != nil {
+					showResultModal(fmt.Sprintf("Failed to cancel workflow:\n%s", err.Error()), nil)
+				} else {
+					showResultModal(fmt.Sprintf("Workflow successfully cancelled!\n\nWorkflow ID:\n%s", workflowID), func() {
+						loadWorkflows()
+					})
+				}
+			})
+		}, func(workflowID string) {
+			showConfirmModal(fmt.Sprintf("Are you sure you want to resume workflow\n%s?", workflowID), func() {
+				err := controller.ResumeWorkflow(workflowID)
+				if err != nil {
+					showResultModal(fmt.Sprintf("Failed to resume workflow:\n%s", err.Error()), nil)
+				} else {
+					showResultModal(fmt.Sprintf("Workflow successfully resumed!\n\nWorkflow ID:\n%s", workflowID), func() {
 						loadWorkflows()
 					})
 				}

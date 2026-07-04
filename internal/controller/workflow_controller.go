@@ -13,3 +13,12 @@ func ForkWorkflow(originalWorkflowID string, startStep int) (string, error) {
 	return data.ForkWorkflow(originalWorkflowID, startStep)
 }
 
+func CancelWorkflow(workflowID string) error {
+	return data.CancelWorkflow(workflowID)
+}
+
+func ResumeWorkflow(workflowID string) error {
+	return data.ResumeWorkflow(workflowID)
+}
+
+

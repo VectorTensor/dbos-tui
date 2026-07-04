@@ -12,7 +12,7 @@ func InitializeTable() *tview.Table {
 	return table
 }
 
-func ShowWorkflows(table *tview.Table, workflows []dbos.WorkflowStatus, onSelectWorkflow func(workflowID string), onForkWorkflow func(workflowID string)) {
+func ShowWorkflows(table *tview.Table, workflows []dbos.WorkflowStatus, onSelectWorkflow func(workflowID string), onForkWorkflow func(workflowID string), onCancelWorkflow func(workflowID string), onResumeWorkflow func(workflowID string)) {
 	table.Clear()
 	table.SetFixed(1, 0)
 	table.SetSelectable(true, true)
@@ -59,6 +59,20 @@ func ShowWorkflows(table *tview.Table, workflows []dbos.WorkflowStatus, onSelect
 			if row > 0 && row < table.GetRowCount() {
 				workflowID := table.GetCell(row, 1).Text
 				onForkWorkflow(workflowID)
+			}
+			return nil
+
+		case 'c':
+			if row > 0 && row < table.GetRowCount() {
+				workflowID := table.GetCell(row, 1).Text
+				onCancelWorkflow(workflowID)
+			}
+			return nil
+
+		case 'r':
+			if row > 0 && row < table.GetRowCount() {
+				workflowID := table.GetCell(row, 1).Text
+				onResumeWorkflow(workflowID)
 			}
 			return nil
 
