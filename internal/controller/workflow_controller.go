@@ -8,3 +8,8 @@ import (
 func GetWorkflows() []dbos.WorkflowStatus {
   return data.GetWorkflows()
 }
+
+func ForkWorkflow(originalWorkflowID string, startStep int) (string, error) {
+	return data.ForkWorkflow(originalWorkflowID, startStep)
+}
+

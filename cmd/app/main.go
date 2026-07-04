@@ -3,6 +3,7 @@ package main
 import (
 	"dbos-cli/internal/controller"
 	"dbos-cli/internal/view"
+	"fmt"
 	"github.com/dbos-inc/dbos-transact-golang/dbos"
 	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"
@@ -23,8 +24,8 @@ var (
 )
 
 const (
-	workflowHelpText = "[Enter] View Steps | [:] Command Mode | [j/k/h/l or Arrows] Scroll & Navigate"
-	stepHelpText     = "[d] View Step Detail | [Esc/Backspace/u] Back to Workflows | [:] Command Mode | [j/k/h/l or Arrows] Scroll & Navigate"
+	workflowHelpText = "[Enter] View Steps | [f] Fork | [:] Command Mode | [j/k/h/l or Arrows] Scroll & Navigate"
+	stepHelpText     = "[d] View Step Detail | [f] Fork from Step | [Esc/Backspace/u] Back to Workflows | [:] Command Mode | [j/k/h/l or Arrows] Scroll & Navigate"
 	detailHelpText   = "[Esc/Backspace/u/d] Back to Steps | [j/k/Up/Down] Scroll Detail | [:] Command Mode"
 )
 
@@ -63,6 +64,48 @@ func main() {
 	var loadWorkflows func()
 	var loadSteps func(workflowID string)
 	var showDetail func(step dbos.StepInfo)
+	var showConfirmModal func(message string, onConfirm func())
+	var showResultModal func(message string, onOk func())
+
+	showConfirmModal = func(message string, onConfirm func()) {
+		modal := tview.NewModal().
+			SetText(message).
+			AddButtons([]string{"Yes", "No"}).
+			SetDoneFunc(func(buttonIndex int, buttonLabel string) {
+				pages.RemovePage("forkConfirm")
+				if buttonLabel == "Yes" {
+					onConfirm()
+				} else {
+					if currentScreen == screenDetail {
+						app.SetFocus(detailView)
+					} else {
+						app.SetFocus(table)
+					}
+				}
+			})
+		pages.AddPage("forkConfirm", modal, true, true)
+		app.SetFocus(modal)
+	}
+
+	showResultModal = func(message string, onOk func()) {
+		modal := tview.NewModal().
+			SetText(message).
+			AddButtons([]string{"OK"}).
+			SetDoneFunc(func(buttonIndex int, buttonLabel string) {
+				pages.RemovePage("forkResult")
+				if onOk != nil {
+					onOk()
+				} else {
+					if currentScreen == screenDetail {
+						app.SetFocus(detailView)
+					} else {
+						app.SetFocus(table)
+					}
+				}
+			})
+		pages.AddPage("forkResult", modal, true, true)
+		app.SetFocus(modal)
+	}
 
 	loadWorkflows = func() {
 		currentScreen = screenWorkflows
@@ -72,6 +115,17 @@ func main() {
 		workflows := controller.GetWorkflows()
 		view.ShowWorkflows(table, workflows, func(workflowID string) {
 			loadSteps(workflowID)
+		}, func(workflowID string) {
+			showConfirmModal(fmt.Sprintf("Are you sure you want to fork workflow\n%s\nfrom the first step?", workflowID), func() {
+				newID, err := controller.ForkWorkflow(workflowID, 0)
+				if err != nil {
+					showResultModal(fmt.Sprintf("Failed to fork workflow:\n%s", err.Error()), nil)
+				} else {
+					showResultModal(fmt.Sprintf("Workflow successfully forked!\n\nNew Workflow ID:\n%s", newID), func() {
+						loadWorkflows()
+					})
+				}
+			})
 		})
 
 		pages.SwitchToPage("table")
@@ -94,6 +148,17 @@ func main() {
 			showDetail(step)
 		}, func() {
 			loadWorkflows()
+		}, func(step dbos.StepInfo) {
+			showConfirmModal(fmt.Sprintf("Are you sure you want to fork workflow\n%s\nstarting from step %d (%s)?", workflowID, step.StepID, step.StepName), func() {
+				newID, err := controller.ForkWorkflow(workflowID, step.StepID)
+				if err != nil {
+					showResultModal(fmt.Sprintf("Failed to fork workflow:\n%s", err.Error()), nil)
+				} else {
+					showResultModal(fmt.Sprintf("Workflow successfully forked!\n\nNew Workflow ID:\n%s", newID), func() {
+						loadWorkflows()
+					})
+				}
+			})
 		})
 
 		pages.SwitchToPage("table")

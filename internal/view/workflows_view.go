@@ -12,7 +12,7 @@ func InitializeTable() *tview.Table {
 	return table
 }
 
-func ShowWorkflows(table *tview.Table, workflows []dbos.WorkflowStatus, onSelectWorkflow func(workflowID string)) {
+func ShowWorkflows(table *tview.Table, workflows []dbos.WorkflowStatus, onSelectWorkflow func(workflowID string), onForkWorkflow func(workflowID string)) {
 	table.Clear()
 	table.SetFixed(1, 0)
 	table.SetSelectable(true, true)
@@ -55,6 +55,13 @@ func ShowWorkflows(table *tview.Table, workflows []dbos.WorkflowStatus, onSelect
 		}
 
 		switch event.Rune() {
+		case 'f':
+			if row > 0 && row < table.GetRowCount() {
+				workflowID := table.GetCell(row, 1).Text
+				onForkWorkflow(workflowID)
+			}
+			return nil
+
 		case 'j':
 			if row < table.GetRowCount()-1 {
 				table.Select(row+1, col)

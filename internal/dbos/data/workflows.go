@@ -22,5 +22,20 @@ func GetWorkflows()([]dbos.WorkflowStatus) {
   }
 
   return result
+}
 
+func ForkWorkflow(originalWorkflowID string, startStep int) (string, error) {
+	cntx, err := dbosClient.Get()
+	if err != nil {
+		return "", err
+	}
+	input := dbos.ForkWorkflowInput{
+		OriginalWorkflowID: originalWorkflowID,
+		StartStep:          uint(startStep),
+	}
+	handle, err := dbos.ForkWorkflow[any](*cntx, input)
+	if err != nil {
+		return "", err
+	}
+	return handle.GetWorkflowID(), nil
 }

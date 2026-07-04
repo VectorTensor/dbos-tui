@@ -13,6 +13,7 @@ func ShowSteps(
 	steps []dbos.StepInfo,
 	onSelectStep func(step dbos.StepInfo),
 	onBack func(),
+	onForkStep func(step dbos.StepInfo),
 ) {
 	table.Clear()
 	table.SetFixed(1, 0)
@@ -68,6 +69,11 @@ func ShowSteps(
 		}
 
 		switch event.Rune() {
+		case 'f':
+			if row > 0 && row <= len(steps) {
+				onForkStep(steps[row-1])
+			}
+			return nil
 		case 'u':
 			onBack()
 			return nil
