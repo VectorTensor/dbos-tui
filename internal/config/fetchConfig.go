@@ -17,9 +17,12 @@ func loadEnv(){
 }
 
 func Cfg(key string, defaultValue string) string{
+  loadEnv()
   value := os.Getenv(key)
   if value == ""{
     return defaultValue
   }
+  slog.Debug(value)
+
   return value
 }

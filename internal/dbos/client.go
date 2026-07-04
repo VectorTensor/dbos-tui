@@ -24,6 +24,7 @@ func getPostgresDatabaseUrl() (string, error) {
 	password := config.Cfg("POSTGRES_PASSWORD", "")
 	encodedPassword := url.QueryEscape(password)
 	databaseURL := fmt.Sprintf("postgres://%s:%s@%s:%s/postgres?sslmode=disable", username, encodedPassword, host, port)
+	fmt.Printf("%s",databaseURL)
 	return databaseURL, nil
 }
 

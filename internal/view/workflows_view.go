@@ -25,11 +25,12 @@ func ShowWorkflows(table *tview.Table,workflows []dbos.WorkflowStatus){
     SetExpansion(3))
   table.SetCell(0, 2, tview.NewTableCell("Status").
     SetExpansion(4))
-
+  num_wks := len(workflows)
   for i, v := range workflows {
 
     name := v.Name
-    table.SetCell(i+1, 0, tview.NewTableCell(fmt.Sprintf("%d", i)))
+    fmt.Printf(name)
+    table.SetCell(i+1, 0, tview.NewTableCell(fmt.Sprintf("%d", num_wks)))
     table.SetCell(i+1, 1, tview.NewTableCell(v.ID))
     table.SetCell(i+1, 2, tview.NewTableCell(name))
     table.SetCell(i+1, 3, tview.NewTableCell(string(v.Status)))
