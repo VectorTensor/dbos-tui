@@ -1,62 +1,85 @@
 package view
 
-import(
-	"github.com/rivo/tview"
-	"github.com/dbos-inc/dbos-transact-golang/dbos"
+import (
 	"fmt"
+	"github.com/dbos-inc/dbos-transact-golang/dbos"
 	"github.com/gdamore/tcell/v2"
+	"github.com/rivo/tview"
 )
 
-func InitializeTable()*tview.Table{
-
+func InitializeTable() *tview.Table {
 	table := tview.NewTable()
 	return table
 }
 
+func ShowWorkflows(table *tview.Table, workflows []dbos.WorkflowStatus, onSelectWorkflow func(workflowID string)) {
+	table.Clear()
+	table.SetFixed(1, 0)
+	table.SetSelectable(true, true)
 
-func ShowWorkflows(table *tview.Table,workflows []dbos.WorkflowStatus){
-  table.Clear()
+	headers := []string{"No.", "Workflow ID", "Type / Name", "Status", "Created At", "Updated At", "Deduplication ID", "Queue Name", "Authenticated User"}
+	for col, h := range headers {
+		cell := tview.NewTableCell(h).
+			SetTextColor(tcell.ColorYellow).
+			SetSelectable(false)
+		table.SetCell(0, col, cell)
+	}
 
- 	table.SetCell(0, 0, tview.NewTableCell("No.").
-    SetExpansion(1))
-  table.SetCell(0, 1, tview.NewTableCell("Workflow Id").
-    SetExpansion(2))
-  table.SetCell(0, 2, tview.NewTableCell("Type").
-    SetExpansion(3))
-  table.SetCell(0, 2, tview.NewTableCell("Status").
-    SetExpansion(4))
-  num_wks := len(workflows)
-  for i, v := range workflows {
+	for i, v := range workflows {
+		row := i + 1
+		table.SetCell(row, 0, tview.NewTableCell(fmt.Sprintf("%d", row)))
+		table.SetCell(row, 1, tview.NewTableCell(v.ID))
+		table.SetCell(row, 2, tview.NewTableCell(v.Name))
+		table.SetCell(row, 3, tview.NewTableCell(string(v.Status)))
+		table.SetCell(row, 4, tview.NewTableCell(v.CreatedAt.Format("2006-01-02 15:04:05")))
+		table.SetCell(row, 5, tview.NewTableCell(v.UpdatedAt.Format("2006-01-02 15:04:05")))
+		table.SetCell(row, 6, tview.NewTableCell(v.DeduplicationID))
+		table.SetCell(row, 7, tview.NewTableCell(v.QueueName))
+		table.SetCell(row, 8, tview.NewTableCell(v.AuthenticatedUser))
+	}
 
-    name := v.Name
-    fmt.Printf(name)
-    table.SetCell(i+1, 0, tview.NewTableCell(fmt.Sprintf("%d", num_wks)))
-    table.SetCell(i+1, 1, tview.NewTableCell(v.ID))
-    table.SetCell(i+1, 2, tview.NewTableCell(name))
-    table.SetCell(i+1, 3, tview.NewTableCell(string(v.Status)))
+	if len(workflows) > 0 {
+		table.Select(1, 0)
+	}
 
-  }
+	table.SetInputCapture(func(event *tcell.EventKey) *tcell.EventKey {
+		row, col := table.GetSelection()
 
-	table.Select(1,0)
-  table.SetInputCapture(func(event *tcell.EventKey) *tcell.EventKey {
-    row, col := table.GetSelection()
+		switch event.Key() {
+		case tcell.KeyEnter:
+			if row > 0 && row < table.GetRowCount() {
+				workflowID := table.GetCell(row, 1).Text
+				onSelectWorkflow(workflowID)
+			}
+			return nil
+		}
 
-    switch event.Rune() {
-    case 'j':
-        if row < table.GetRowCount()-1 {
-            table.Select(row+1, col)
-        }
-        return nil
+		switch event.Rune() {
+		case 'j':
+			if row < table.GetRowCount()-1 {
+				table.Select(row+1, col)
+			}
+			return nil
 
-    case 'k':
-        if row > 1 {
-            table.Select(row-1, col)
-        }
-        return nil
-    }
+		case 'k':
+			if row > 1 {
+				table.Select(row-1, col)
+			}
+			return nil
 
-    return event
-  })
+		case 'h':
+			if col > 0 {
+				table.Select(row, col-1)
+			}
+			return nil
 
+		case 'l':
+			if col < table.GetColumnCount()-1 {
+				table.Select(row, col+1)
+			}
+			return nil
+		}
 
+		return event
+	})
 }

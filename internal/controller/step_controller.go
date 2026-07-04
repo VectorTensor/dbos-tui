@@ -4,15 +4,9 @@ package controller
 
 import (
 	"dbos-cli/internal/dbos/data"
-	"dbos-cli/internal/view"
-	"github.com/rivo/tview"
+	"github.com/dbos-inc/dbos-transact-golang/dbos"
 )
 
-func ShowSteps(table *tview.Table ){
-
-  steps := data.GetSteps()
-
-  view.ShowSteps(table, steps)
-
-
+func GetSteps(workflowID string) ([]dbos.StepInfo, error) {
+  return data.GetSteps(workflowID)
 }

@@ -2,13 +2,9 @@ package controller
 
 import (
 	"dbos-cli/internal/dbos/data"
-	"dbos-cli/internal/view"
-	"github.com/rivo/tview"
+	"github.com/dbos-inc/dbos-transact-golang/dbos"
 )
 
-func SetTable(table *tview.Table ){
-  workflows := data.GetWorkflows()
-
-  view.ShowWorkflows(table, workflows)
-
+func GetWorkflows() []dbos.WorkflowStatus {
+  return data.GetWorkflows()
 }
